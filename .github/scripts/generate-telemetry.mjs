@@ -4,6 +4,10 @@ import path from 'node:path';
 const USERNAME = 'FightJs';
 const ASSETS_DIR = path.resolve(process.cwd(), 'assets');
 const CONTRIB_3D_NIGHT = path.resolve(process.cwd(), 'profile-3d-contrib', 'profile-night-green.svg');
+const SNAKE_FILES = [
+  path.join(ASSETS_DIR, 'github-snake-dark.svg'),
+  path.join(ASSETS_DIR, 'github-snake.svg'),
+];
 
 const GRAPHQL_QUERY = `
 query($login: String!) {
@@ -389,6 +393,62 @@ async function normalize3dContribBg() {
   }
 }
 
+async function cropSnakeSvgs(colsToTrim = 17) {
+  const dx = colsToTrim * 16; // 272px
+  const oldGridW = 848;
+  const newGridW = oldGridW - dx; // 576px
+  const scale = newGridW / oldGridW;
+
+  for (const filePath of SNAKE_FILES) {
+    try {
+      const content = await fs.readFile(filePath, 'utf8');
+      const vbMatch = content.match(
+        /<svg\s+viewBox="(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)"\s+width="(\d+(?:\.\d+)?)"\s+height="(\d+(?:\.\d+)?)"/
+      );
+      if (!vbMatch) continue;
+
+      const minX = Number(vbMatch[1]);
+      const minY = Number(vbMatch[2]);
+      const w = Number(vbMatch[3]);
+      const h = Number(vbMatch[4]);
+
+      // Idempotent guard: already cropped
+      if (minX >= 200 || w <= 700) continue;
+
+      const newMinX = minX + dx;
+      const newW = w - dx;
+
+      let updated = content.replace(
+        vbMatch[0],
+        `<svg viewBox="${newMinX} ${minY} ${newW} ${h}" width="${newW}" height="${h}"`
+      );
+
+      // Rescale bottom progress bar rects to span the cropped grid width
+      updated = updated.replace(/<rect class="u([^"]*)"([^>]*)\/>/g, (full, cls, attrs) => {
+        const wMatch = attrs.match(/\bwidth="([\d.]+)"/);
+        const xMatch = attrs.match(/\bx="([\d.]+)"/);
+        if (!wMatch || !xMatch) return full;
+
+        const wNew = (Number(wMatch[1]) * scale).toFixed(1);
+        const xNew = (dx + Number(xMatch[1]) * scale).toFixed(1);
+        const newAttrs = attrs
+          .replace(/\bwidth="[\d.]+"/, `width="${wNew}"`)
+          .replace(/\bx="[\d.]+"/, `x="${xNew}"`);
+        return `<rect class="u${cls}"${newAttrs}/>`;
+      });
+
+      if (updated !== content) {
+        await fs.writeFile(filePath, updated, 'utf8');
+        console.log(`Cropped ${path.basename(filePath)} left by ${colsToTrim} columns (viewBox=${newMinX} ${minY} ${newW} ${h}).`);
+      }
+    } catch (err) {
+      if (err.code !== 'ENOENT') {
+        console.warn(`Could not crop ${path.basename(filePath)}:`, err.message);
+      }
+    }
+  }
+}
+
 async function main() {
   await fs.mkdir(ASSETS_DIR, { recursive: true });
   const telemetry = await fetchTelemetry();
@@ -399,6 +459,7 @@ async function main() {
     fs.writeFile(path.join(ASSETS_DIR, 'pulse-dark.svg'), renderPulseSvg(telemetry, 'dark'), 'utf8'),
     fs.writeFile(path.join(ASSETS_DIR, 'pulse-light.svg'), renderPulseSvg(telemetry, 'light'), 'utf8'),
     normalize3dContribBg(),
+    cropSnakeSvgs(17),
   ]);
 
   console.log(

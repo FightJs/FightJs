@@ -6,9 +6,9 @@ const PROFILE_REPO = 'FightJs/FightJs';
 const README_PATH = path.resolve(process.cwd(), 'README.md');
 const START_MARKER = '<!-- RECENT-ACTIVITY:START -->';
 const END_MARKER = '<!-- RECENT-ACTIVITY:END -->';
-const MAX_ITEMS = 8;
-const MAX_COMPARE_CALLS = 10;
-const MAX_ISSUE_ROWS = 1;
+const MAX_ITEMS = 12;
+const MAX_COMPARE_CALLS = 14;
+const MAX_ISSUE_ROWS = 2;
 
 function formatCompactCST(dateInput) {
   const date = new Date(dateInput);
@@ -270,17 +270,13 @@ async function main() {
     if (!formatted) continue;
     const ts = new Date(entry.created_at).getTime();
     buckets[formatted.kind].push({ ...formatted, ts });
-    // Stop early once we have plenty of pushes and other events
-    if (buckets.push.length >= 5 && buckets.review.length >= 1 && buckets.issue.length >= 1) {
-      break;
-    }
   }
 
-  // Compose balanced feed: prioritize real code pushes, plus latest review/PR/new/issue
+  // Compose balanced feed of real verified events: pushes, PRs, reviews, repo/branch creations, releases, issues
   const selected = [
-    ...buckets.push.slice(0, 4),
+    ...buckets.push.slice(0, 6),
     ...buckets.pr.slice(0, 2),
-    ...buckets.review.slice(0, 1),
+    ...buckets.review.slice(0, 2),
     ...buckets.new.slice(0, 2),
     ...buckets.release.slice(0, 1),
     ...buckets.issue.slice(0, MAX_ISSUE_ROWS),
