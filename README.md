@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://fightjs.github.io/fightjs-portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" /><img src="./assets/banner-dark.svg" alt="FightJs Terminal Banner" width="100%" /></picture></a>
+  <a href="https://fightjs.github.io/fightjs-portfolio/"><img src="./assets/banner-dark.svg" alt="FightJs Terminal Banner" width="100%" /></a>
 
   <br />
 
