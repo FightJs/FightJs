@@ -26,11 +26,11 @@ function formatCompactCST(dateInput) {
   const hour = map.hour === '24' ? '00' : map.hour;
   return {
     full: `${map.year}-${map.month}-${map.day} ${hour}:${map.minute}`,
-    short: `${map.month}-${map.day} ${hour}:${map.minute}`,
+    date: `${map.month}-${map.day}`,
   };
 }
 
-function truncate(text, maxLen = 32) {
+function truncate(text, maxLen = 24) {
   const cleaned = String(text ?? '')
     .replace(/\r?\n+/g, ' ')
     .replace(/\|/g, '\\|')
@@ -63,20 +63,9 @@ function isAutomatedProfileUpdate(event) {
   const actorLogin = event.actor?.login ?? '';
   if (actorLogin.includes('[bot]')) return true;
 
+  // Profile repo pushes are profile-meta maintenance; keep real project pushes in the feed
   if (event.repo?.name === PROFILE_REPO && event.type === 'PushEvent') {
-    const commits = event.payload?.commits ?? [];
-    if (commits.length > 0) {
-      const allAutomated = commits.every((c) => {
-        const msg = (c.message ?? '').toLowerCase();
-        const author = (c.author?.name ?? '').toLowerCase();
-        return (
-          msg.includes('[bot]') ||
-          msg.includes('chore(profile): update') ||
-          author.includes('github-actions[bot]')
-        );
-      });
-      if (allAutomated) return true;
-    }
+    return true;
   }
   return false;
 }
@@ -136,30 +125,30 @@ function collapseConsecutiveEvents(events) {
 async function formatEntry(entry, compareBudget) {
   if (entry._groupType === 'IssuesEvent') {
     const repoLink = formatRepoLink(entry.repoName);
-    const timeStr = formatCompactCST(entry.created_at).short;
+    const dateStr = formatCompactCST(entry.created_at).date;
     const count = entry.items.length;
     if (count === 1) {
       const p = entry.items[0].payload ?? {};
       const num = p.issue?.number ? `#${p.issue.number} ` : '';
-      const title = truncate(p.issue?.title ?? '', 24);
-      return { timeStr, tag: '`ISSUE`', repoLink, desc: truncate(`${num}${title}`, 32), kind: 'issue' };
+      const title = truncate(p.issue?.title ?? '', 18);
+      return { dateStr, tag: '`ISSUE`', repoLink, desc: truncate(`${num}${title}`, 24), kind: 'issue' };
     }
     const nums = entry.items
       .map((i) => i.payload?.issue?.number)
       .filter((n) => typeof n === 'number');
     const range = nums.length ? ` (#${Math.min(...nums)}–#${Math.max(...nums)})` : '';
     return {
-      timeStr,
+      dateStr,
       tag: '`ISSUE`',
       repoLink,
-      desc: truncate(`提交 ${count} 条 Issue${range}`, 32),
+      desc: truncate(`提交 ${count} 条 Issue${range}`, 24),
       kind: 'issue',
     };
   }
 
   if (entry._groupType === 'PullRequestReviewEvent') {
     const repoLink = formatRepoLink(entry.repoName);
-    const timeStr = formatCompactCST(entry.created_at).short;
+    const dateStr = formatCompactCST(entry.created_at).date;
     const nums = [...new Set(
       entry.items
         .map((i) => i.payload?.pull_request?.number)
@@ -170,43 +159,42 @@ async function formatEntry(entry, compareBudget) {
       const prNum = nums.length === 1 ? `#${nums[0]}` : 'PR';
       const title = p.pull_request?.title ?? '';
       return {
-        timeStr,
+        dateStr,
         tag: '`REVIEW`',
         repoLink,
-        desc: truncate(`Reviewed ${prNum} ${title}`, 32),
+        desc: truncate(`Review ${prNum} ${title}`, 24),
         kind: 'review',
       };
     }
     return {
-      timeStr,
+      dateStr,
       tag: '`REVIEW`',
       repoLink,
-      desc: truncate(`Review ${nums.length} 个 PR (#${Math.min(...nums)}–#${Math.max(...nums)})`, 32),
+      desc: truncate(`Review ${nums.length} PR (#${Math.min(...nums)}–#${Math.max(...nums)})`, 24),
       kind: 'review',
     };
   }
 
   if (entry._groupType === 'CreateEvent') {
     const repoLink = formatRepoLink(entry.repoName);
-    const timeStr = formatCompactCST(entry.created_at).short;
+    const dateStr = formatCompactCST(entry.created_at).date;
     const refTypes = entry.items.map((i) => i.payload?.ref_type);
     const desc = refTypes.includes('repository') ? '初始化并创建仓库' : `创建分支 ${entry.items[0].payload?.ref ?? 'main'}`;
-    return { timeStr, tag: '`NEW`', repoLink, desc: truncate(desc, 32), kind: 'new' };
+    return { dateStr, tag: '`NEW`', repoLink, desc: truncate(desc, 24), kind: 'new' };
   }
 
   const repoName = entry.repo?.name ?? '';
   const repoLink = formatRepoLink(repoName);
-  const timeStr = formatCompactCST(entry.created_at).short;
+  const dateStr = formatCompactCST(entry.created_at).date;
   const payload = entry.payload ?? {};
 
   switch (entry.type) {
     case 'PushEvent': {
-      const commits = Array.isArray(payload.commits) ? payload.commits : [];
       const branch = (payload.ref ?? '').replace(/^refs\/heads\//, '') || 'main';
-      let count = payload.size ?? commits.length;
-      let latestMsg = commits.length > 0 ? commits[commits.length - 1].message.split('\n')[0] : '';
+      let count = payload.size ?? 0;
+      let latestMsg = '';
 
-      if (!latestMsg && payload.before && payload.head && compareBudget.remaining > 0) {
+      if (payload.before && payload.head && compareBudget.remaining > 0) {
         compareBudget.remaining -= 1;
         const compared = await fetchCompareCommits(repoName, payload.before, payload.head);
         if (compared) {
@@ -231,27 +219,27 @@ async function formatEntry(entry, compareBudget) {
       } else {
         desc = `更新 ${branch} 分支`;
       }
-      return { timeStr, tag: '`PUSH`', repoLink, desc: truncate(desc, 32), kind: 'push' };
+      return { dateStr, tag: '`PUSH`', repoLink, desc: truncate(desc, 24), kind: 'push' };
     }
     case 'PullRequestEvent': {
       const action = payload.action ?? 'updated';
       const prNum = payload.number ? `#${payload.number} ` : '';
       const title = payload.pull_request?.title ?? '';
       return {
-        timeStr,
+        dateStr,
         tag: '`PR`',
         repoLink,
-        desc: truncate(`${action} ${prNum}${title}`, 32),
+        desc: truncate(`${action} ${prNum}${title}`, 24),
         kind: 'pr',
       };
     }
     case 'ReleaseEvent': {
       const tagName = payload.release?.tag_name ?? payload.release?.name ?? '';
       return {
-        timeStr,
+        dateStr,
         tag: '`RELEASE`',
         repoLink,
-        desc: truncate(`发布 ${tagName}`, 32),
+        desc: truncate(`发布 ${tagName}`, 24),
         kind: 'release',
       };
     }
@@ -304,10 +292,10 @@ async function main() {
   if (selected.length === 0) {
     tableLines.push('_暂无近期公开动态记录，敬请期待下一次提交。_');
   } else {
-    tableLines.push('| 时间 | 类型 | 仓库 | 动态 |');
-    tableLines.push('|:---|:---:|:---|:---|');
+    tableLines.push('| 节点 | 仓库 | 动态 |');
+    tableLines.push('|:---|:---|:---|');
     for (const r of selected) {
-      tableLines.push(`| \`${r.timeStr}\` | ${r.tag} | ${r.repoLink} | ${r.desc} |`);
+      tableLines.push(`| \`${r.dateStr}\` ${r.tag} | ${r.repoLink} | ${r.desc} |`);
     }
   }
 

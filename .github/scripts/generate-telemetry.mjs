@@ -192,7 +192,7 @@ function renderBannerSvg(telemetry, mode) {
 
     <!-- Left Hero Copy -->
     <text x="34" y="74" fill="${c.muted}" font-size="13.5" class="mono">$ cat ./identity.txt</text>
-    <text x="34" y="132" fill="${c.accent}" font-size="48" font-weight="700" class="mono" letter-spacing="-1">&gt; FightJs<tspan class="cursor" fill="${c.accent}"> █</tspan></text>
+    <text x="34" y="132" fill="${c.accent}" font-size="48" font-weight="700" class="mono" letter-spacing="-1">&gt; FightJs<tspan dx="6" class="cursor" fill="${c.accent}">█</tspan></text>
     <text x="34" y="172" fill="${c.text}" font-size="19.5" font-weight="600" class="sans">AI Applications · Agent Systems · Dev Tools</text>
     <text x="34" y="204" fill="${c.muted}" font-size="13.5" class="mono">GraphRAG · Multi-Agent · Browser-Local Labs · WebGL</text>
 
@@ -254,9 +254,9 @@ function renderPulseSvg(telemetry, mode) {
   const maxVal = Math.max(4, peakDay.contributionCount);
 
   const chartX = 56;
-  const chartY = 74;
+  const chartY = 92;
   const chartW = 1024;
-  const chartH = 126;
+  const chartH = 110;
 
   const pts = windowDays.map((d, idx) => ({
     x: chartX + (idx / Math.max(1, windowDays.length - 1)) * chartW,
@@ -268,8 +268,9 @@ function renderPulseSvg(telemetry, mode) {
   const areaPath = `${linePath} L ${(chartX + chartW).toFixed(1)} ${(chartY + chartH).toFixed(1)} L ${chartX.toFixed(1)} ${(chartY + chartH).toFixed(1)} Z`;
 
   const peakPt = pts.reduce((best, p) => (p.d.contributionCount >= best.d.contributionCount ? p : best), pts[0]);
-  const peakLabelX = Math.max(chartX + 70, Math.min(chartX + chartW - 70, peakPt.x));
-  const peakLabelY = Math.max(chartY + 14, peakPt.y - 14);
+  const peakLabelX = Math.max(chartX + 64, Math.min(chartX + chartW - 64, peakPt.x));
+  const peakBoxTop = Math.max(52, peakPt.y - 34);
+  const peakTextY = peakBoxTop + 14;
 
   // Horizontal gridlines (0, 50%, 100%)
   const midVal = Math.round(maxVal / 2);
@@ -350,16 +351,17 @@ function renderPulseSvg(telemetry, mode) {
   </circle>
 
   <!-- Peak Callout -->
+  <line x1="${peakPt.x.toFixed(1)}" y1="${(peakBoxTop + 20).toFixed(1)}" x2="${peakPt.x.toFixed(1)}" y2="${(peakPt.y - 5).toFixed(1)}" stroke="${c.accent}" stroke-width="1.2" stroke-opacity="0.75"/>
   <circle cx="${peakPt.x.toFixed(1)}" cy="${peakPt.y.toFixed(1)}" r="5" fill="${c.bg}" stroke="${c.accent}" stroke-width="2.5"/>
-  <rect x="${(peakLabelX - 58).toFixed(1)}" y="${(peakLabelY - 14).toFixed(1)}" width="116" height="20" rx="5" fill="${c.surface}" stroke="${c.accent}" stroke-opacity="0.6"/>
-  <text x="${peakLabelX.toFixed(1)}" y="${(peakLabelY).toFixed(1)}" text-anchor="middle" fill="${c.accent}" font-size="10.5" font-weight="700" class="mono">${peakDay.date.slice(5)} · ${peakDay.contributionCount}</text>
+  <rect x="${(peakLabelX - 58).toFixed(1)}" y="${peakBoxTop.toFixed(1)}" width="116" height="20" rx="5" fill="${c.surface}" stroke="${c.accent}" stroke-opacity="0.7"/>
+  <text x="${peakLabelX.toFixed(1)}" y="${peakTextY.toFixed(1)}" text-anchor="middle" fill="${c.accent}" font-size="10.5" font-weight="700" class="mono">${peakDay.date.slice(5)} · ${peakDay.contributionCount}</text>
 
   <!-- X-Axis Ticks -->
   ${tickIndices
     .map((idx) => {
       const p = pts[idx];
       const anchor = idx === 0 ? 'start' : idx === windowDays.length - 1 ? 'end' : 'middle';
-      return `<text x="${p.x.toFixed(1)}" y="220" text-anchor="${anchor}" fill="${c.muted}" font-size="11" class="mono">${p.d.date.slice(5)}</text>`;
+      return `<text x="${p.x.toFixed(1)}" y="222" text-anchor="${anchor}" fill="${c.muted}" font-size="11" class="mono">${p.d.date.slice(5)}</text>`;
     })
     .join('\n  ')}
 
@@ -373,10 +375,12 @@ function renderPulseSvg(telemetry, mode) {
 async function normalize3dContribBg() {
   try {
     const content = await fs.readFile(CONTRIB_3D_NIGHT, 'utf8');
-    const updated = content.replace(/fill="#00000f"/gi, 'fill="#0d1117"');
+    const updated = content
+      .replace(/#00000f/gi, '#0d1117')
+      .replace(/rgb\(\s*255\s*,\s*200\s*,\s*55\s*\)/gi, '#b5e853');
     if (updated !== content) {
       await fs.writeFile(CONTRIB_3D_NIGHT, updated, 'utf8');
-      console.log('Normalized profile-night-green.svg background to #0d1117.');
+      console.log('Normalized profile-night-green.svg background and accent colors.');
     }
   } catch (err) {
     if (err.code !== 'ENOENT') {

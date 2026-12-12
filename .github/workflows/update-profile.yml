@@ -49,6 +49,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node .github/scripts/update-activity.mjs
 
+      - name: Validate all SVG XML files
+        run: |
+          python3 - <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          files = sorted(glob.glob('assets/**/*.svg', recursive=True) + glob.glob('profile-3d-contrib/*.svg'))
+          for f in files:
+              ET.parse(f)
+          print(f'Validated {len(files)} SVG files as well-formed XML.')
+          PY
+
       - name: Commit and push updated assets
         run: |
           if [ -n "$(git status --porcelain)" ]; then

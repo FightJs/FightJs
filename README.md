@@ -1,36 +1,16 @@
 <div align="center">
-  <a href="https://fightjs.github.io/fightjs-portfolio/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" />
-      <img src="./assets/banner-dark.svg" alt="FightJs Terminal Banner" width="100%" />
-    </picture>
-  </a>
+  <a href="https://fightjs.github.io/fightjs-portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" /><img src="./assets/banner-dark.svg" alt="FightJs Terminal Banner" width="100%" /></picture></a>
 
   <br />
 
-  <a href="https://fightjs.github.io/fightjs-portfolio/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=3200&pause=1000&color=B5E853&center=true&vCenter=true&width=760&lines=Building+AI+Applications+%26+Developer+Tools;GraphRAG+%C2%B7+Multi-Agent+Systems+%C2%B7+Browser-Local+Labs;28+Public+Repos+%C2%B7+41+Stars+%C2%B7+13%2B+Live+Browser+Demos;Explore+the+5-World+Immersive+Portfolio+%E2%86%92" />
-      <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=3200&pause=1000&color=3F6212&center=true&vCenter=true&width=760&lines=Building+AI+Applications+%26+Developer+Tools;GraphRAG+%C2%B7+Multi-Agent+Systems+%C2%B7+Browser-Local+Labs;28+Public+Repos+%C2%B7+41+Stars+%C2%B7+13%2B+Live+Browser+Demos;Explore+the+5-World+Immersive+Portfolio+%E2%86%92" />
-      <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=3200&pause=1000&color=B5E853&center=true&vCenter=true&width=760&lines=Building+AI+Applications+%26+Developer+Tools;GraphRAG+%C2%B7+Multi-Agent+Systems+%C2%B7+Browser-Local+Labs;28+Public+Repos+%C2%B7+41+Stars+%C2%B7+13%2B+Live+Browser+Demos;Explore+the+5-World+Immersive+Portfolio+%E2%86%92" alt="Typing SVG" />
-    </picture>
-  </a>
+  <a href="https://fightjs.github.io/fightjs-portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=3200&pause=1000&color=B5E853&center=true&vCenter=true&width=760&lines=Building+AI+Applications+%26+Developer+Tools;GraphRAG+%C2%B7+Multi-Agent+Systems+%C2%B7+Browser-Local+Labs;28+Public+Repos+%C2%B7+41+Stars+%C2%B7+13%2B+Live+Browser+Demos;Explore+the+5-World+Immersive+Portfolio+%E2%86%92" /><source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=3200&pause=1000&color=3F6212&center=true&vCenter=true&width=760&lines=Building+AI+Applications+%26+Developer+Tools;GraphRAG+%C2%B7+Multi-Agent+Systems+%C2%B7+Browser-Local+Labs;28+Public+Repos+%C2%B7+41+Stars+%C2%B7+13%2B+Live+Browser+Demos;Explore+the+5-World+Immersive+Portfolio+%E2%86%92" /><img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=3200&pause=1000&color=B5E853&center=true&vCenter=true&width=760&lines=Building+AI+Applications+%26+Developer+Tools;GraphRAG+%C2%B7+Multi-Agent+Systems+%C2%B7+Browser-Local+Labs;28+Public+Repos+%C2%B7+41+Stars+%C2%B7+13%2B+Live+Browser+Demos;Explore+the+5-World+Immersive+Portfolio+%E2%86%92" alt="Typing SVG" /></picture></a>
 
   <br />
 
-  <a href="https://fightjs.github.io/fightjs-portfolio/">
-    <img src="https://img.shields.io/badge/PORTFOLIO-沉浸式作品集-b5e853?style=flat-square&logo=googlechrome&logoColor=0d1117" alt="Portfolio" />
-  </a>
-  <a href="https://blog.csdn.net/qq_73599840?type=blog">
-    <img src="https://img.shields.io/badge/CSDN-技术博客-161b22?style=flat-square&logo=csdn&logoColor=fc5531&labelColor=0d1117" alt="CSDN Blog" />
-  </a>
-  <a href="https://github.com/FightJs?tab=repositories">
-    <img src="https://img.shields.io/github/stars/FightJs?affiliations=OWNER&style=flat-square&color=161b22&labelColor=0d1117&logo=github&logoColor=b5e853" alt="GitHub Stars" />
-  </a>
-  <a href="https://github.com/FightJs?tab=repositories">
-    <img src="https://img.shields.io/badge/PUBLIC_REPOS-28-161b22?style=flat-square&labelColor=0d1117&logo=git&logoColor=b5e853" alt="Public Repos" />
-  </a>
+  <a href="https://fightjs.github.io/fightjs-portfolio/"><img src="https://img.shields.io/badge/PORTFOLIO-沉浸式作品集-b5e853?style=flat-square&logo=googlechrome&logoColor=0d1117" alt="Portfolio" /></a>
+  <a href="https://blog.csdn.net/qq_73599840?type=blog"><img src="https://img.shields.io/badge/CSDN-技术博客-161b22?style=flat-square&logo=csdn&logoColor=fc5531&labelColor=0d1117" alt="CSDN Blog" /></a>
+  <a href="https://github.com/FightJs?tab=repositories"><img src="https://img.shields.io/github/stars/FightJs?affiliations=OWNER&style=flat-square&color=161b22&labelColor=0d1117&logo=github&logoColor=b5e853" alt="GitHub Stars" /></a>
+  <a href="https://github.com/FightJs?tab=repositories"><img src="https://img.shields.io/badge/PUBLIC_REPOS-28-161b22?style=flat-square&labelColor=0d1117&logo=git&logoColor=b5e853" alt="Public Repos" /></a>
 </div>
 
 ---
@@ -58,54 +38,58 @@
 
 ## `$ cat ./featured-ai-systems.md` · 旗舰 AI 系统精选
 
-<table>
+<table width="100%">
   <tr>
-    <td width="50%" valign="top">
-      <a href="https://github.com/FightJs/GraphRAG-Agent">
-        <img src="./assets/projects/graphrag.svg" alt="GraphRAG-Agent Architecture" width="100%" />
-      </a>
+    <td width="40%" valign="middle">
+      <a href="https://github.com/FightJs/GraphRAG-Agent"><img src="./assets/projects/graphrag.svg" alt="GraphRAG-Agent Architecture" width="100%" /></a>
+    </td>
+    <td width="60%" valign="middle">
       <h3>🧠 <a href="https://github.com/FightJs/GraphRAG-Agent">GraphRAG-Agent</a></h3>
       <p>面向私有知识库的全栈图谱问答系统。打通 8 种异构文档解析、五阶段异步索引编排、D3 可视化图谱编辑、多模式检索问答与 Fernet BYOK 凭据体系。</p>
+      <p><code>FastAPI</code> · <code>React 18</code> · <code>D3</code> · <code>BYOK</code></p>
       <p>
-        <code>FastAPI</code> · <code>React 18</code> · <code>D3</code> · <code>BYOK</code><br />
         <a href="https://github.com/FightJs/GraphRAG-Agent"><img src="https://img.shields.io/badge/Repo-GitHub-161b22?style=flat-square&logo=github&logoColor=b5e853" alt="Repo" /></a>
         <a href="https://github.com/FightJs/GraphRAG-Agent#界面预览"><img src="https://img.shields.io/badge/Preview-UI%20Screenshots-b5e853?style=flat-square" alt="UI Preview" /></a>
       </p>
     </td>
-    <td width="50%" valign="top">
-      <a href="https://fightjs.github.io/intelligent-customer-service/">
-        <img src="./assets/projects/livecraft.svg" alt="Live Craft State Machine & 3-Camera Studio" width="100%" />
-      </a>
+  </tr>
+  <tr>
+    <td width="40%" valign="middle">
+      <a href="https://fightjs.github.io/intelligent-customer-service/"><img src="./assets/projects/livecraft.svg" alt="Live Craft State Machine &amp; 3-Camera Studio" width="100%" /></a>
+    </td>
+    <td width="60%" valign="middle">
       <h3>🎬 <a href="https://github.com/FightJs/intelligent-customer-service">Live Craft · 直播间智能搭建系统</a></h3>
       <p>从多轮对话采集到多模态交付的智能管线。状态机客服 Agent 收敛需求真相源 <code>form_state</code>，结合 Qdrant 检索输出方案与 0°/120°/240° 三机位预览。</p>
+      <p><code>React 19</code> · <code>FastAPI</code> · <code>Qdrant</code> · <code>State Machine</code></p>
       <p>
-        <code>React 19</code> · <code>FastAPI</code> · <code>Qdrant</code> · <code>State Machine</code><br />
         <a href="https://github.com/FightJs/intelligent-customer-service"><img src="https://img.shields.io/badge/Repo-GitHub-161b22?style=flat-square&logo=github&logoColor=b5e853" alt="Repo" /></a>
         <a href="https://fightjs.github.io/intelligent-customer-service/"><img src="https://img.shields.io/badge/Demo-Live%20Pages-b5e853?style=flat-square" alt="Live Demo" /></a>
       </p>
     </td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <a href="https://fightjs.github.io/comic-agent/">
-        <img src="./assets/projects/comic.svg" alt="Comic Agent Vertical Storyboard Pipeline" width="100%" />
-      </a>
+    <td width="40%" valign="middle">
+      <a href="https://fightjs.github.io/comic-agent/"><img src="./assets/projects/comic.svg" alt="Comic Agent Vertical Storyboard Pipeline" width="100%" /></a>
+    </td>
+    <td width="60%" valign="middle">
       <h3>🎨 <a href="https://github.com/FightJs/comic-agent">条漫 Agent (comic-agent)</a></h3>
       <p>本地小说改编条漫创作工作台。串联实体知识图谱提取、分镜脚本编写、生图 Prompt 打包与人工逐格审查闭环。</p>
+      <p><code>Python</code> · <code>Knowledge Graph</code> · <code>Storyboard</code></p>
       <p>
-        <code>Python</code> · <code>Knowledge Graph</code> · <code>Storyboard</code><br />
         <a href="https://github.com/FightJs/comic-agent"><img src="https://img.shields.io/badge/Repo-GitHub-161b22?style=flat-square&logo=github&logoColor=b5e853" alt="Repo" /></a>
         <a href="https://fightjs.github.io/comic-agent/"><img src="https://img.shields.io/badge/Demo-Live%20Pages-b5e853?style=flat-square" alt="Live Demo" /></a>
       </p>
     </td>
-    <td width="50%" valign="top">
-      <a href="https://fightjs.github.io/DocAuditAgent/">
-        <img src="./assets/projects/docaudit.svg" alt="DocAuditAgent Evidence Grounding" width="100%" />
-      </a>
+  </tr>
+  <tr>
+    <td width="40%" valign="middle">
+      <a href="https://fightjs.github.io/DocAuditAgent/"><img src="./assets/projects/docaudit.svg" alt="DocAuditAgent Evidence Grounding" width="100%" /></a>
+    </td>
+    <td width="60%" valign="middle">
       <h3>🛡️ <a href="https://github.com/FightJs/DocAuditAgent">DocAuditAgent</a></h3>
       <p>可审计的文档审核工作台 MVP。基于文档版本、审核基线与原文证据上下文留痕，严格约束人工权威审批链路。</p>
+      <p><code>Python</code> · <code>Audit Trail</code> · <code>Evidence Grounding</code></p>
       <p>
-        <code>Python</code> · <code>Audit Trail</code> · <code>Evidence Grounding</code><br />
         <a href="https://github.com/FightJs/DocAuditAgent"><img src="https://img.shields.io/badge/Repo-GitHub-161b22?style=flat-square&logo=github&logoColor=b5e853" alt="Repo" /></a>
         <a href="https://fightjs.github.io/DocAuditAgent/"><img src="https://img.shields.io/badge/Demo-Live%20Pages-b5e853?style=flat-square" alt="Live Demo" /></a>
       </p>
@@ -118,36 +102,24 @@
 ## `$ git log --stat --graph` · 提交脉冲与开发节奏
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/pulse-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/pulse-light.svg" />
-    <img src="./assets/pulse-dark.svg" alt="FightJs 12-Week Contribution Pulse" width="100%" />
-  </picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/pulse-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/pulse-light.svg" /><img src="./assets/pulse-dark.svg" alt="FightJs 12-Week Contribution Pulse" width="100%" /></picture>
 
   <br /><br />
 
-  <a href="https://github.com/FightJs">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=FightJs&show_icons=true&count_private=true&hide_rank=true&custom_title=FightJs%20%C2%B7%20GitHub%20Stats&bg_color=0d1117&title_color=b5e853&icon_color=b5e853&text_color=c9d1d9&border_color=21262d&border_radius=8" />
-      <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api?username=FightJs&show_icons=true&count_private=true&hide_rank=true&custom_title=FightJs%20%C2%B7%20GitHub%20Stats&bg_color=ffffff&title_color=3f6212&icon_color=4d7c0f&text_color=24292f&border_color=d0d7de&border_radius=8" />
-      <img width="49%" src="https://github-readme-stats.vercel.app/api?username=FightJs&show_icons=true&count_private=true&hide_rank=true&custom_title=FightJs%20%C2%B7%20GitHub%20Stats&bg_color=0d1117&title_color=b5e853&icon_color=b5e853&text_color=c9d1d9&border_color=21262d&border_radius=8" alt="FightJs GitHub Stats" />
-    </picture>
-  </a>
-  <a href="https://github.com/FightJs">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=FightJs&layout=compact&langs_count=6&custom_title=Most%20Used%20Languages&bg_color=0d1117&title_color=b5e853&text_color=c9d1d9&border_color=21262d&border_radius=8" />
-      <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=FightJs&layout=compact&langs_count=6&custom_title=Most%20Used%20Languages&bg_color=ffffff&title_color=3f6212&text_color=24292f&border_color=d0d7de&border_radius=8" />
-      <img width="49%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=FightJs&layout=compact&langs_count=6&custom_title=Most%20Used%20Languages&bg_color=0d1117&title_color=b5e853&text_color=c9d1d9&border_color=21262d&border_radius=8" alt="Most Used Languages" />
-    </picture>
-  </a>
+  <table width="100%">
+    <tr>
+      <td width="50%" align="center" valign="middle">
+        <a href="https://github.com/FightJs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=FightJs&show_icons=true&count_private=true&hide_rank=true&custom_title=FightJs%20%C2%B7%20GitHub%20Stats&bg_color=0d1117&title_color=b5e853&icon_color=b5e853&text_color=c9d1d9&border_color=21262d&border_radius=8" /><source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api?username=FightJs&show_icons=true&count_private=true&hide_rank=true&custom_title=FightJs%20%C2%B7%20GitHub%20Stats&bg_color=ffffff&title_color=3f6212&icon_color=4d7c0f&text_color=24292f&border_color=d0d7de&border_radius=8" /><img height="185" src="https://github-readme-stats.vercel.app/api?username=FightJs&show_icons=true&count_private=true&hide_rank=true&custom_title=FightJs%20%C2%B7%20GitHub%20Stats&bg_color=0d1117&title_color=b5e853&icon_color=b5e853&text_color=c9d1d9&border_color=21262d&border_radius=8" alt="FightJs GitHub Stats" /></picture></a>
+      </td>
+      <td width="50%" align="center" valign="middle">
+        <a href="https://github.com/FightJs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=FightJs&layout=compact&langs_count=8&custom_title=Most%20Used%20Languages&bg_color=0d1117&title_color=b5e853&text_color=c9d1d9&border_color=21262d&border_radius=8" /><source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=FightJs&layout=compact&langs_count=8&custom_title=Most%20Used%20Languages&bg_color=ffffff&title_color=3f6212&text_color=24292f&border_color=d0d7de&border_radius=8" /><img height="185" src="https://github-readme-stats.vercel.app/api/top-langs/?username=FightJs&layout=compact&langs_count=8&custom_title=Most%20Used%20Languages&bg_color=0d1117&title_color=b5e853&text_color=c9d1d9&border_color=21262d&border_radius=8" alt="Most Used Languages" /></picture></a>
+      </td>
+    </tr>
+  </table>
 
-  <br /><br />
+  <br />
 
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snake.svg" />
-    <img alt="FightJs Contribution Snake" src="./assets/github-snake-dark.svg" width="100%" />
-  </picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/github-snake-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/github-snake.svg" /><img alt="FightJs Contribution Snake" src="./assets/github-snake-dark.svg" width="100%" /></picture>
 </div>
 
 <details>
