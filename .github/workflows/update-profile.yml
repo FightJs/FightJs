@@ -20,14 +20,16 @@ jobs:
 
       - name: Generate Contribution Snake SVG
         uses: Platane/snk/svg-only@v3
+        continue-on-error: true
         with:
           github_user_name: FightJs
           outputs: |
-            assets/github-snake-dark.svg?palette=github-dark&color_snake=b5e853&color_dots=#161b22,#1f3a1e,#3b7a2a,#76b83e,#b5e853
-            assets/github-snake.svg?palette=github-light&color_snake=65a30d&color_dots=#ebedf0,#d9f99d,#a3e635,#65a30d,#3f6212
+            assets/github-snake-dark.svg?palette=github-dark&color_snake=#b5e853&color_dots=#161b22,#1f3a1e,#3b7a2a,#76b83e,#b5e853
+            assets/github-snake.svg?palette=github-light&color_snake=#65a30d&color_dots=#ebedf0,#d9f99d,#a3e635,#65a30d,#3f6212
 
       - name: Generate 3D Contribution Graph
         uses: yoshi389111/github-profile-3d-contrib@0.8.0
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: FightJs
@@ -36,6 +38,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Generate Telemetry Banner & Contribution Pulse SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/scripts/generate-telemetry.mjs
 
       - name: Update Recent Activity in README
         env:

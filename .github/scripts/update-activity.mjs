@@ -7,8 +7,10 @@ const README_PATH = path.resolve(process.cwd(), 'README.md');
 const START_MARKER = '<!-- RECENT-ACTIVITY:START -->';
 const END_MARKER = '<!-- RECENT-ACTIVITY:END -->';
 const MAX_ITEMS = 8;
+const MAX_COMPARE_CALLS = 10;
+const MAX_ISSUE_ROWS = 2;
 
-function formatCST(dateInput) {
+function formatCompactCST(dateInput) {
   const date = new Date(dateInput);
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Shanghai',
@@ -22,10 +24,13 @@ function formatCST(dateInput) {
 
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
   const hour = map.hour === '24' ? '00' : map.hour;
-  return `${map.year}-${map.month}-${map.day} ${hour}:${map.minute}`;
+  return {
+    full: `${map.year}-${map.month}-${map.day} ${hour}:${map.minute}`,
+    short: `${map.month}-${map.day} ${hour}:${map.minute}`,
+  };
 }
 
-function truncate(text, maxLen = 60) {
+function truncate(text, maxLen = 32) {
   const cleaned = String(text ?? '')
     .replace(/\r?\n+/g, ' ')
     .replace(/\|/g, '\\|')
@@ -35,120 +40,68 @@ function truncate(text, maxLen = 60) {
   return `${cleaned.slice(0, maxLen - 1)}…`;
 }
 
+function formatRepoLink(repoName) {
+  const display = repoName.startsWith(`${USERNAME}/`)
+    ? repoName.slice(USERNAME.length + 1)
+    : repoName;
+  return `[${display}](https://github.com/${repoName})`;
+}
+
+function authHeaders() {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': `${USERNAME}-profile-updater`,
+  };
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
 function isAutomatedProfileUpdate(event) {
   const actorLogin = event.actor?.login ?? '';
   if (actorLogin.includes('[bot]')) return true;
 
   if (event.repo?.name === PROFILE_REPO && event.type === 'PushEvent') {
     const commits = event.payload?.commits ?? [];
-    if (commits.length === 0) {
-      // GitHub Events API sometimes omits commits; still filter known bot/sync patterns if present
-      return false;
+    if (commits.length > 0) {
+      const allAutomated = commits.every((c) => {
+        const msg = (c.message ?? '').toLowerCase();
+        const author = (c.author?.name ?? '').toLowerCase();
+        return (
+          msg.includes('[bot]') ||
+          msg.includes('chore(profile): update') ||
+          author.includes('github-actions[bot]')
+        );
+      });
+      if (allAutomated) return true;
     }
-    const allAutomated = commits.every((c) => {
-      const msg = (c.message ?? '').toLowerCase();
-      const author = (c.author?.name ?? '').toLowerCase();
-      return (
-        msg.includes('[bot]') ||
-        msg.includes('chore(profile): update') ||
-        author.includes('github-actions[bot]')
-      );
-    });
-    if (allAutomated) return true;
   }
-
   return false;
 }
 
-function formatEvent(event) {
-  const repoName = event.repo?.name ?? '';
-  const repoLink = `[${repoName}](https://github.com/${repoName})`;
-  const timeStr = formatCST(event.created_at);
-  const payload = event.payload ?? {};
-
-  switch (event.type) {
-    case 'PushEvent': {
-      const commits = Array.isArray(payload.commits) ? payload.commits : [];
-      const branch = (payload.ref ?? '').replace(/^refs\/heads\//, '') || 'main';
-      const count = payload.size ?? commits.length;
-      const latestMsg = commits.length > 0 ? commits[commits.length - 1].message : '';
-      let desc;
-      if (latestMsg) {
-        const prefix = count > 1 ? `推送 ${count} 次提交：` : '推送提交：';
-        desc = `${prefix}${truncate(latestMsg, 54)}`;
-      } else if (count > 0) {
-        desc = `向 \`${truncate(branch, 24)}\` 分支推送 ${count} 次提交`;
-      } else {
-        desc = `推送更新至 \`${truncate(branch, 28)}\` 分支`;
-      }
-      return { timeStr, tag: '`PUSH`', repoLink, desc };
-    }
-    case 'CreateEvent': {
-      const refType = payload.ref_type ?? 'repository';
-      const ref = payload.ref ? ` \`${truncate(payload.ref, 28)}\`` : '';
-      const label =
-        refType === 'repository'
-          ? '创建新仓库'
-          : refType === 'branch'
-            ? `创建分支${ref}`
-            : `创建标签${ref}`;
-      return { timeStr, tag: '`NEW`', repoLink, desc: label };
-    }
-    case 'PullRequestEvent': {
-      const action = payload.action ?? 'updated';
-      const prNum = payload.number ? `#${payload.number} ` : '';
-      const title = truncate(payload.pull_request?.title ?? '', 48);
-      return {
-        timeStr,
-        tag: '`PR`',
-        repoLink,
-        desc: `${action} ${prNum}${title}`.trim(),
-      };
-    }
-    case 'ReleaseEvent': {
-      const tagName = payload.release?.tag_name ?? payload.release?.name ?? '';
-      return {
-        timeStr,
-        tag: '`RELEASE`',
-        repoLink,
-        desc: `发布版本 ${truncate(tagName, 40)}`.trim(),
-      };
-    }
-    case 'IssuesEvent': {
-      const action = payload.action ?? 'updated';
-      const issueNum = payload.issue?.number ? `#${payload.issue.number} ` : '';
-      const title = truncate(payload.issue?.title ?? '', 48);
-      return {
-        timeStr,
-        tag: '`ISSUE`',
-        repoLink,
-        desc: `${action} ${issueNum}${title}`.trim(),
-      };
-    }
-    case 'WatchEvent': {
-      return {
-        timeStr,
-        tag: '`STAR`',
-        repoLink,
-        desc: 'Star 了该仓库',
-      };
-    }
-    default:
-      return null;
+async function fetchCompareCommits(repoName, before, head) {
+  if (!repoName || !before || !head || /^0+$/.test(before)) return null;
+  const url = `https://api.github.com/repos/${repoName}/compare/${before}...${head}`;
+  try {
+    const res = await fetch(url, { headers: authHeaders() });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const commits = Array.isArray(data.commits) ? data.commits : [];
+    const latest = commits.length > 0 ? commits[commits.length - 1].commit?.message ?? '' : '';
+    return {
+      count: data.total_commits ?? commits.length,
+      latestMsg: latest.split('\n')[0].trim(),
+    };
+  } catch {
+    return null;
   }
 }
 
 async function fetchPublicEvents() {
-  const url = `https://api.github.com/users/${USERNAME}/events/public?per_page=40`;
-  const headers = {
-    Accept: 'application/vnd.github+json',
-    'User-Agent': `${USERNAME}-profile-updater`,
-  };
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  }
-
-  const res = await fetch(url, { headers });
+  const url = `https://api.github.com/users/${USERNAME}/events/public?per_page=100`;
+  const res = await fetch(url, { headers: authHeaders() });
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`GitHub API error (${res.status}): ${body}`);
@@ -156,50 +109,209 @@ async function fetchPublicEvents() {
   return res.json();
 }
 
-async function main() {
-  const events = await fetchPublicEvents();
-  const rows = [];
+function collapseIssueGroups(events) {
+  const grouped = [];
+  for (const ev of events) {
+    if (ev.type === 'IssuesEvent') {
+      const prev = grouped[grouped.length - 1];
+      if (prev && prev._collapsedIssueGroup && prev.repoName === ev.repo?.name) {
+        prev.items.push(ev);
+        continue;
+      }
+      grouped.push({
+        _collapsedIssueGroup: true,
+        repoName: ev.repo?.name ?? '',
+        created_at: ev.created_at,
+        items: [ev],
+      });
+    } else {
+      grouped.push(ev);
+    }
+  }
+  return grouped;
+}
 
-  for (const event of events) {
-    if (isAutomatedProfileUpdate(event)) continue;
-    const formatted = formatEvent(event);
-    if (!formatted) continue;
-    rows.push(formatted);
-    if (rows.length >= MAX_ITEMS) break;
+async function formatGroupedEntry(entry, compareBudget) {
+  if (entry._collapsedIssueGroup) {
+    const repoLink = formatRepoLink(entry.repoName);
+    const timeStr = formatCompactCST(entry.created_at).short;
+    const count = entry.items.length;
+    if (count === 1) {
+      const p = entry.items[0].payload ?? {};
+      const num = p.issue?.number ? `#${p.issue.number} ` : '';
+      const title = truncate(p.issue?.title ?? '', 24);
+      return { timeStr, tag: '`ISSUE`', repoLink, desc: truncate(`${num}${title}`, 32), isIssue: true };
+    }
+    const nums = entry.items
+      .map((i) => i.payload?.issue?.number)
+      .filter((n) => typeof n === 'number');
+    const minN = nums.length ? Math.min(...nums) : null;
+    const maxN = nums.length ? Math.max(...nums) : null;
+    const range = minN !== null && maxN !== null ? ` (#${minN}–#${maxN})` : '';
+    return {
+      timeStr,
+      tag: '`ISSUE`',
+      repoLink,
+      desc: truncate(`提交 ${count} 条 Issue${range}`, 32),
+      isIssue: true,
+    };
   }
 
-  const syncedAt = formatCST(new Date());
-  const lines = [];
+  const repoName = entry.repo?.name ?? '';
+  const repoLink = formatRepoLink(repoName);
+  const timeStr = formatCompactCST(entry.created_at).short;
+  const payload = entry.payload ?? {};
 
-  if (rows.length === 0) {
-    lines.push('_暂无近期公开动态记录，敬请期待下一次提交。_');
-  } else {
-    lines.push('| 时间 (CST) | 类型 | 仓库 | 动态详情 |');
-    lines.push('|:---|:---:|:---|:---|');
-    for (const r of rows) {
-      lines.push(`| \`${r.timeStr}\` | ${r.tag} | ${r.repoLink} | ${r.desc} |`);
+  switch (entry.type) {
+    case 'PushEvent': {
+      const commits = Array.isArray(payload.commits) ? payload.commits : [];
+      const branch = (payload.ref ?? '').replace(/^refs\/heads\//, '') || 'main';
+      let count = payload.size ?? commits.length;
+      let latestMsg = commits.length > 0 ? commits[commits.length - 1].message.split('\n')[0] : '';
+
+      if (!latestMsg && payload.before && payload.head && compareBudget.remaining > 0) {
+        compareBudget.remaining -= 1;
+        const compared = await fetchCompareCommits(repoName, payload.before, payload.head);
+        if (compared) {
+          if (compared.count > 0) count = compared.count;
+          if (compared.latestMsg) latestMsg = compared.latestMsg;
+        }
+      }
+
+      if (latestMsg && (latestMsg.toLowerCase().includes('[bot]') || latestMsg.toLowerCase().includes('chore(profile): update'))) {
+        return null;
+      }
+
+      let desc;
+      if (latestMsg) {
+        desc = count > 1 ? `${count} commits: ${latestMsg}` : latestMsg;
+      } else if (count > 0) {
+        desc = `推送 ${count} 次提交至 ${branch}`;
+      } else {
+        desc = `更新 ${branch} 分支`;
+      }
+      return { timeStr, tag: '`PUSH`', repoLink, desc: truncate(desc, 32), isIssue: false };
+    }
+    case 'PullRequestEvent': {
+      const action = payload.action ?? 'updated';
+      const prNum = payload.number ? `#${payload.number} ` : '';
+      const title = payload.pull_request?.title ?? '';
+      return {
+        timeStr,
+        tag: '`PR`',
+        repoLink,
+        desc: truncate(`${action} ${prNum}${title}`, 32),
+        isIssue: false,
+      };
+    }
+    case 'PullRequestReviewEvent': {
+      const prNum = payload.pull_request?.number ? `#${payload.pull_request.number}` : 'PR';
+      const state = payload.review?.state === 'approved' ? 'Approved' : 'Reviewed';
+      const title = payload.pull_request?.title ?? '';
+      return {
+        timeStr,
+        tag: '`REVIEW`',
+        repoLink,
+        desc: truncate(`${state} ${prNum} ${title}`, 32),
+        isIssue: false,
+      };
+    }
+    case 'CreateEvent': {
+      const refType = payload.ref_type ?? 'repository';
+      const ref = payload.ref ? ` ${payload.ref}` : '';
+      const label =
+        refType === 'repository'
+          ? '创建新仓库'
+          : refType === 'branch'
+            ? `创建分支${ref}`
+            : `发布标签${ref}`;
+      return { timeStr, tag: '`NEW`', repoLink, desc: truncate(label, 32), isIssue: false };
+    }
+    case 'ReleaseEvent': {
+      const tagName = payload.release?.tag_name ?? payload.release?.name ?? '';
+      return {
+        timeStr,
+        tag: '`RELEASE`',
+        repoLink,
+        desc: truncate(`发布 ${tagName}`, 32),
+        isIssue: false,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+function extractExistingTableBlock(readme, startIdx, endIdx) {
+  const inner = readme.slice(startIdx + START_MARKER.length, endIdx);
+  return inner
+    .split('\n')
+    .filter((line) => !line.includes('Last synced via GitHub Actions:'))
+    .join('\n')
+    .trim();
+}
+
+async function main() {
+  const rawEvents = await fetchPublicEvents();
+  const filtered = rawEvents.filter((e) => !isAutomatedProfileUpdate(e));
+  const grouped = collapseIssueGroups(filtered);
+
+  const compareBudget = { remaining: MAX_COMPARE_CALLS };
+  const codeRows = [];
+  const issueRows = [];
+
+  for (const entry of grouped) {
+    if (codeRows.length >= MAX_ITEMS && issueRows.length >= MAX_ISSUE_ROWS) break;
+    const formatted = await formatGroupedEntry(entry, compareBudget);
+    if (!formatted) continue;
+    if (formatted.isIssue) {
+      if (issueRows.length < MAX_ISSUE_ROWS) {
+        issueRows.push({ ...formatted, ts: new Date(entry.created_at).getTime() });
+      }
+    } else {
+      codeRows.push({ ...formatted, ts: new Date(entry.created_at).getTime() });
     }
   }
 
-  lines.push('');
-  lines.push(`<sub>Last synced via GitHub Actions: ${syncedAt} CST</sub>`);
+  // Prioritize real coding activity (PUSH / PR / REVIEW / NEW / RELEASE), keep up to MAX_ISSUE_ROWS issue summaries
+  const selectedIssues = issueRows.slice(0, Math.min(MAX_ISSUE_ROWS, Math.max(1, MAX_ITEMS - codeRows.length)));
+  const selectedCode = codeRows.slice(0, MAX_ITEMS - selectedIssues.length);
+  const rows = [...selectedCode, ...selectedIssues]
+    .sort((a, b) => {
+      // Keep coding pushes/PRs above pure issue rows if timestamps are within same day, otherwise chronological
+      if (a.isIssue !== b.isIssue) return a.isIssue ? 1 : -1;
+      return b.ts - a.ts;
+    })
+    .slice(0, MAX_ITEMS);
 
-  const replacement = `${START_MARKER}\n${lines.join('\n')}\n${END_MARKER}`;
+  const tableLines = [];
+  if (rows.length === 0) {
+    tableLines.push('_暂无近期公开动态记录，敬请期待下一次提交。_');
+  } else {
+    tableLines.push('| 时间 | 类型 | 仓库 | 动态 |');
+    tableLines.push('|:---|:---:|:---|:---|');
+    for (const r of rows) {
+      tableLines.push(`| \`${r.timeStr}\` | ${r.tag} | ${r.repoLink} | ${r.desc} |`);
+    }
+  }
+
+  const newTableBlock = tableLines.join('\n').trim();
   const readme = await fs.readFile(README_PATH, 'utf8');
-
   const startIdx = readme.indexOf(START_MARKER);
   const endIdx = readme.indexOf(END_MARKER);
   if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
     throw new Error(`Markers ${START_MARKER} / ${END_MARKER} not found in README.md`);
   }
 
-  const updated =
-    readme.slice(0, startIdx) + replacement + readme.slice(endIdx + END_MARKER.length);
-
-  if (updated === readme) {
-    console.log('README.md recent activity is already up to date.');
+  const existingTableBlock = extractExistingTableBlock(readme, startIdx, endIdx);
+  if (existingTableBlock === newTableBlock) {
+    console.log('README.md recent activity content unchanged; skipping write to avoid empty commit.');
     return;
   }
+
+  const syncedAt = formatCompactCST(new Date()).full;
+  const replacement = `${START_MARKER}\n${newTableBlock}\n\n<sub>Last synced via GitHub Actions: ${syncedAt} CST</sub>\n${END_MARKER}`;
+  const updated = readme.slice(0, startIdx) + replacement + readme.slice(endIdx + END_MARKER.length);
 
   await fs.writeFile(README_PATH, updated, 'utf8');
   console.log(`Updated README.md with ${rows.length} recent activity items.`);
