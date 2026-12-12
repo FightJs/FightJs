@@ -8,7 +8,7 @@ const START_MARKER = '<!-- RECENT-ACTIVITY:START -->';
 const END_MARKER = '<!-- RECENT-ACTIVITY:END -->';
 const MAX_ITEMS = 8;
 const MAX_COMPARE_CALLS = 10;
-const MAX_ISSUE_ROWS = 2;
+const MAX_ISSUE_ROWS = 1;
 
 function formatCompactCST(dateInput) {
   const date = new Date(dateInput);
@@ -109,17 +109,19 @@ async function fetchPublicEvents() {
   return res.json();
 }
 
-function collapseIssueGroups(events) {
+function collapseConsecutiveEvents(events) {
+  const collapsibleTypes = new Set(['IssuesEvent', 'PullRequestReviewEvent', 'CreateEvent']);
   const grouped = [];
+
   for (const ev of events) {
-    if (ev.type === 'IssuesEvent') {
+    if (collapsibleTypes.has(ev.type)) {
       const prev = grouped[grouped.length - 1];
-      if (prev && prev._collapsedIssueGroup && prev.repoName === ev.repo?.name) {
+      if (prev && prev._groupType === ev.type && prev.repoName === ev.repo?.name) {
         prev.items.push(ev);
         continue;
       }
       grouped.push({
-        _collapsedIssueGroup: true,
+        _groupType: ev.type,
         repoName: ev.repo?.name ?? '',
         created_at: ev.created_at,
         items: [ev],
@@ -131,8 +133,8 @@ function collapseIssueGroups(events) {
   return grouped;
 }
 
-async function formatGroupedEntry(entry, compareBudget) {
-  if (entry._collapsedIssueGroup) {
+async function formatEntry(entry, compareBudget) {
+  if (entry._groupType === 'IssuesEvent') {
     const repoLink = formatRepoLink(entry.repoName);
     const timeStr = formatCompactCST(entry.created_at).short;
     const count = entry.items.length;
@@ -140,21 +142,56 @@ async function formatGroupedEntry(entry, compareBudget) {
       const p = entry.items[0].payload ?? {};
       const num = p.issue?.number ? `#${p.issue.number} ` : '';
       const title = truncate(p.issue?.title ?? '', 24);
-      return { timeStr, tag: '`ISSUE`', repoLink, desc: truncate(`${num}${title}`, 32), isIssue: true };
+      return { timeStr, tag: '`ISSUE`', repoLink, desc: truncate(`${num}${title}`, 32), kind: 'issue' };
     }
     const nums = entry.items
       .map((i) => i.payload?.issue?.number)
       .filter((n) => typeof n === 'number');
-    const minN = nums.length ? Math.min(...nums) : null;
-    const maxN = nums.length ? Math.max(...nums) : null;
-    const range = minN !== null && maxN !== null ? ` (#${minN}–#${maxN})` : '';
+    const range = nums.length ? ` (#${Math.min(...nums)}–#${Math.max(...nums)})` : '';
     return {
       timeStr,
       tag: '`ISSUE`',
       repoLink,
       desc: truncate(`提交 ${count} 条 Issue${range}`, 32),
-      isIssue: true,
+      kind: 'issue',
     };
+  }
+
+  if (entry._groupType === 'PullRequestReviewEvent') {
+    const repoLink = formatRepoLink(entry.repoName);
+    const timeStr = formatCompactCST(entry.created_at).short;
+    const nums = [...new Set(
+      entry.items
+        .map((i) => i.payload?.pull_request?.number)
+        .filter((n) => typeof n === 'number')
+    )];
+    if (nums.length <= 1) {
+      const p = entry.items[0].payload ?? {};
+      const prNum = nums.length === 1 ? `#${nums[0]}` : 'PR';
+      const title = p.pull_request?.title ?? '';
+      return {
+        timeStr,
+        tag: '`REVIEW`',
+        repoLink,
+        desc: truncate(`Reviewed ${prNum} ${title}`, 32),
+        kind: 'review',
+      };
+    }
+    return {
+      timeStr,
+      tag: '`REVIEW`',
+      repoLink,
+      desc: truncate(`Review ${nums.length} 个 PR (#${Math.min(...nums)}–#${Math.max(...nums)})`, 32),
+      kind: 'review',
+    };
+  }
+
+  if (entry._groupType === 'CreateEvent') {
+    const repoLink = formatRepoLink(entry.repoName);
+    const timeStr = formatCompactCST(entry.created_at).short;
+    const refTypes = entry.items.map((i) => i.payload?.ref_type);
+    const desc = refTypes.includes('repository') ? '初始化并创建仓库' : `创建分支 ${entry.items[0].payload?.ref ?? 'main'}`;
+    return { timeStr, tag: '`NEW`', repoLink, desc: truncate(desc, 32), kind: 'new' };
   }
 
   const repoName = entry.repo?.name ?? '';
@@ -178,7 +215,11 @@ async function formatGroupedEntry(entry, compareBudget) {
         }
       }
 
-      if (latestMsg && (latestMsg.toLowerCase().includes('[bot]') || latestMsg.toLowerCase().includes('chore(profile): update'))) {
+      if (
+        latestMsg &&
+        (latestMsg.toLowerCase().includes('[bot]') ||
+          latestMsg.toLowerCase().includes('chore(profile): update'))
+      ) {
         return null;
       }
 
@@ -190,7 +231,7 @@ async function formatGroupedEntry(entry, compareBudget) {
       } else {
         desc = `更新 ${branch} 分支`;
       }
-      return { timeStr, tag: '`PUSH`', repoLink, desc: truncate(desc, 32), isIssue: false };
+      return { timeStr, tag: '`PUSH`', repoLink, desc: truncate(desc, 32), kind: 'push' };
     }
     case 'PullRequestEvent': {
       const action = payload.action ?? 'updated';
@@ -201,31 +242,8 @@ async function formatGroupedEntry(entry, compareBudget) {
         tag: '`PR`',
         repoLink,
         desc: truncate(`${action} ${prNum}${title}`, 32),
-        isIssue: false,
+        kind: 'pr',
       };
-    }
-    case 'PullRequestReviewEvent': {
-      const prNum = payload.pull_request?.number ? `#${payload.pull_request.number}` : 'PR';
-      const state = payload.review?.state === 'approved' ? 'Approved' : 'Reviewed';
-      const title = payload.pull_request?.title ?? '';
-      return {
-        timeStr,
-        tag: '`REVIEW`',
-        repoLink,
-        desc: truncate(`${state} ${prNum} ${title}`, 32),
-        isIssue: false,
-      };
-    }
-    case 'CreateEvent': {
-      const refType = payload.ref_type ?? 'repository';
-      const ref = payload.ref ? ` ${payload.ref}` : '';
-      const label =
-        refType === 'repository'
-          ? '创建新仓库'
-          : refType === 'branch'
-            ? `创建分支${ref}`
-            : `发布标签${ref}`;
-      return { timeStr, tag: '`NEW`', repoLink, desc: truncate(label, 32), isIssue: false };
     }
     case 'ReleaseEvent': {
       const tagName = payload.release?.tag_name ?? payload.release?.name ?? '';
@@ -234,7 +252,7 @@ async function formatGroupedEntry(entry, compareBudget) {
         tag: '`RELEASE`',
         repoLink,
         desc: truncate(`发布 ${tagName}`, 32),
-        isIssue: false,
+        kind: 'release',
       };
     }
     default:
@@ -254,43 +272,41 @@ function extractExistingTableBlock(readme, startIdx, endIdx) {
 async function main() {
   const rawEvents = await fetchPublicEvents();
   const filtered = rawEvents.filter((e) => !isAutomatedProfileUpdate(e));
-  const grouped = collapseIssueGroups(filtered);
+  const grouped = collapseConsecutiveEvents(filtered);
 
   const compareBudget = { remaining: MAX_COMPARE_CALLS };
-  const codeRows = [];
-  const issueRows = [];
+  const buckets = { push: [], review: [], pr: [], new: [], release: [], issue: [] };
 
   for (const entry of grouped) {
-    if (codeRows.length >= MAX_ITEMS && issueRows.length >= MAX_ISSUE_ROWS) break;
-    const formatted = await formatGroupedEntry(entry, compareBudget);
+    const formatted = await formatEntry(entry, compareBudget);
     if (!formatted) continue;
-    if (formatted.isIssue) {
-      if (issueRows.length < MAX_ISSUE_ROWS) {
-        issueRows.push({ ...formatted, ts: new Date(entry.created_at).getTime() });
-      }
-    } else {
-      codeRows.push({ ...formatted, ts: new Date(entry.created_at).getTime() });
+    const ts = new Date(entry.created_at).getTime();
+    buckets[formatted.kind].push({ ...formatted, ts });
+    // Stop early once we have plenty of pushes and other events
+    if (buckets.push.length >= 5 && buckets.review.length >= 1 && buckets.issue.length >= 1) {
+      break;
     }
   }
 
-  // Prioritize real coding activity (PUSH / PR / REVIEW / NEW / RELEASE), keep up to MAX_ISSUE_ROWS issue summaries
-  const selectedIssues = issueRows.slice(0, Math.min(MAX_ISSUE_ROWS, Math.max(1, MAX_ITEMS - codeRows.length)));
-  const selectedCode = codeRows.slice(0, MAX_ITEMS - selectedIssues.length);
-  const rows = [...selectedCode, ...selectedIssues]
-    .sort((a, b) => {
-      // Keep coding pushes/PRs above pure issue rows if timestamps are within same day, otherwise chronological
-      if (a.isIssue !== b.isIssue) return a.isIssue ? 1 : -1;
-      return b.ts - a.ts;
-    })
+  // Compose balanced feed: prioritize real code pushes, plus latest review/PR/new/issue
+  const selected = [
+    ...buckets.push.slice(0, 4),
+    ...buckets.pr.slice(0, 2),
+    ...buckets.review.slice(0, 1),
+    ...buckets.new.slice(0, 2),
+    ...buckets.release.slice(0, 1),
+    ...buckets.issue.slice(0, MAX_ISSUE_ROWS),
+  ]
+    .sort((a, b) => b.ts - a.ts)
     .slice(0, MAX_ITEMS);
 
   const tableLines = [];
-  if (rows.length === 0) {
+  if (selected.length === 0) {
     tableLines.push('_暂无近期公开动态记录，敬请期待下一次提交。_');
   } else {
     tableLines.push('| 时间 | 类型 | 仓库 | 动态 |');
     tableLines.push('|:---|:---:|:---|:---|');
-    for (const r of rows) {
+    for (const r of selected) {
       tableLines.push(`| \`${r.timeStr}\` | ${r.tag} | ${r.repoLink} | ${r.desc} |`);
     }
   }
@@ -314,7 +330,7 @@ async function main() {
   const updated = readme.slice(0, startIdx) + replacement + readme.slice(endIdx + END_MARKER.length);
 
   await fs.writeFile(README_PATH, updated, 'utf8');
-  console.log(`Updated README.md with ${rows.length} recent activity items.`);
+  console.log(`Updated README.md with ${selected.length} recent activity items.`);
 }
 
 main().catch((err) => {
