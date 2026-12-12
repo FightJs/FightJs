@@ -170,7 +170,18 @@
 ## `$ tail -f ./recent-activity.log` · 近期开源动态
 
 <!-- RECENT-ACTIVITY:START -->
-_等待 GitHub Actions 同步近期提交动态…_
+| 时间 | 类型 | 仓库 | 动态 |
+|:---|:---:|:---|:---|
+| `12-12 16:03` | `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Reviewed #27 |
+| `12-12 16:02` | `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Reviewed #26 |
+| `12-12 16:02` | `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Reviewed #25 |
+| `12-12 16:02` | `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Reviewed #24 |
+| `12-12 16:02` | `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Reviewed #23 |
+| `12-12 16:01` | `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Reviewed #22 |
+| `12-10 19:23` | `NEW` | [agent-mechanism-lab](https://github.com/FightJs/agent-mechanism-lab) | 创建分支 main |
+| `12-12 15:49` | `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | 提交 6 条 Issue (#16–#21) |
+
+<sub>Last synced via GitHub Actions: 2026-12-12 16:19 CST</sub>
 <!-- RECENT-ACTIVITY:END -->
 
 ---
