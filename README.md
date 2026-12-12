@@ -88,7 +88,18 @@
 ## `$ tail -f ./recent-activity.log` · 近期开源提交动态
 
 <!-- RECENT-ACTIVITY:START -->
-_等待 GitHub Actions 首次同步近期提交动态…_
+| 时间 (CST) | 类型 | 仓库 | 动态详情 |
+|:---|:---:|:---|:---|
+| `2026-12-12 15:49` | `ISSUE` | [FightJs/GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | opened #21 delete_doc 未清理 CHUNKS_DIR 中的 .md 与 .content_lis… |
+| `2026-12-12 15:48` | `ISSUE` | [FightJs/GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | opened #20 Webhook 投递的 X-GraphRAG-Signature 签名与实际发送 JSON 请… |
+| `2026-12-12 15:48` | `ISSUE` | [FightJs/GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | opened #19 问答查询与反馈接口缺少文档/问答记录归属校验，存在跨租户越权访问 |
+| `2026-12-12 15:48` | `ISSUE` | [FightJs/GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | opened #18 GET /api/v1/index/tasks/{task_id} 缺少文档归属校验，存在跨用… |
+| `2026-12-12 15:48` | `ISSUE` | [FightJs/GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | opened #17 退出登录接口 delete_cookie 未指定 path，无法清除浏览器 refresh_t… |
+| `2026-12-12 15:47` | `ISSUE` | [FightJs/GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | opened #16 注册邮箱查重未做小写归一化，大小写变体绕过 409 冲突校验并触发 500 异常 |
+| `2026-12-10 19:23` | `NEW` | [FightJs/agent-mechanism-lab](https://github.com/FightJs/agent-mechanism-lab) | 创建分支 `main` |
+| `2026-12-10 17:42` | `ISSUE` | [FightJs/GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | opened #14 前端 lint 脚本缺少 ESLint 依赖与配置 |
+
+<sub>Last synced via GitHub Actions: 2026-12-12 15:56 CST</sub>
 <!-- RECENT-ACTIVITY:END -->
 
 ---
