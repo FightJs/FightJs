@@ -120,22 +120,11 @@
   <br />
 
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/github-snake-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/github-snake.svg" /><img alt="FightJs Contribution Snake" src="./assets/github-snake-dark.svg" width="100%" /></picture>
+
+  <br /><br />
+
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/profile-night-green.svg" /><source media="(prefers-color-scheme: light)" srcset="./profile-3d-contrib/profile-green-animate.svg" /><img alt="FightJs 3D Contribution Graph" src="./profile-3d-contrib/profile-night-green.svg" width="100%" /></picture>
 </div>
-
-<details>
-<summary><b>展开查看全年 3D 贡献地形图（Isometric View）</b></summary>
-
-<br />
-
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/profile-night-green.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./profile-3d-contrib/profile-green-animate.svg" />
-    <img alt="FightJs 3D Contribution Graph" src="./profile-3d-contrib/profile-night-green.svg" width="100%" />
-  </picture>
-</div>
-
-</details>
 
 ---
 
