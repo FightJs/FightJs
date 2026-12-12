@@ -142,18 +142,18 @@
 ## `$ tail -f ./recent-activity.log` · 近期开源动态
 
 <!-- RECENT-ACTIVITY:START -->
-| 时间 | 类型 | 仓库 | 动态 |
-|:---|:---:|:---|:---|
-| `12-12 16:03` | `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Review 6 个 PR (#22–#27) |
-| `12-12 15:49` | `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | 提交 6 条 Issue (#16–#21) |
-| `12-10 19:23` | `NEW` | [agent-mechanism-lab](https://github.com/FightJs/agent-mechanism-lab) | 创建分支 main |
-| `12-03 16:37` | `PUSH` | [fightjs-portfolio](https://github.com/FightJs/fightjs-portfolio) | Link the GraphRAG showcase to i… |
-| `12-03 16:37` | `PUSH` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Retire the Pages demo and docum… |
-| `12-01 18:03` | `NEW` | [structured-output-lab](https://github.com/FightJs/structured-output-lab) | 创建分支 main |
-| `11-29 21:07` | `PUSH` | [fightjs-portfolio](https://github.com/FightJs/fightjs-portfolio) | feat(site): upgrade graph, stud… |
-| `11-28 20:38` | `PUSH` | [eslint-biome-regression](https://github.com/FightJs/eslint-biome-regression) | feat(ui): redesign workbench wi… |
+| 节点 | 仓库 | 动态 |
+|:---|:---|:---|
+| `12-12` `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Review 6 PR (#22–#27) |
+| `12-12` `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | 提交 6 条 Issue (#16–#21) |
+| `12-10` `NEW` | [agent-mechanism-lab](https://github.com/FightJs/agent-mechanism-lab) | 创建分支 main |
+| `12-03` `PUSH` | [fightjs-portfolio](https://github.com/FightJs/fightjs-portfolio) | Link the GraphRAG showc… |
+| `12-03` `PUSH` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Retire the Pages demo a… |
+| `12-01` `NEW` | [structured-output-lab](https://github.com/FightJs/structured-output-lab) | 创建分支 main |
+| `11-29` `PUSH` | [fightjs-portfolio](https://github.com/FightJs/fightjs-portfolio) | feat(site): upgrade gra… |
+| `11-28` `PUSH` | [eslint-biome-regression](https://github.com/FightJs/eslint-biome-regression) | feat(ui): redesign work… |
 
-<sub>Last synced via GitHub Actions: 2026-12-12 16:22 CST</sub>
+<sub>Last synced via GitHub Actions: 2026-12-12 16:34 CST</sub>
 <!-- RECENT-ACTIVITY:END -->
 
 ---
