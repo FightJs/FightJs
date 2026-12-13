@@ -133,20 +133,20 @@
 <!-- RECENT-ACTIVITY:START -->
 | 节点 | 仓库 | 动态 |
 |:---|:---|:---|
+| `12-13` `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Review 6 PR (#34–#39) |
+| `12-13` `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | 提交 6 条 Issue (#28–#33) |
 | `12-12` `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Review 6 PR (#22–#27) |
+| `12-12` `NEW` | [FightJs](https://github.com/FightJs/FightJs) | 创建分支 main |
 | `12-12` `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | 提交 6 条 Issue (#16–#21) |
 | `12-10` `NEW` | [agent-mechanism-lab](https://github.com/FightJs/agent-mechanism-lab) | 创建分支 main |
-| `12-10` `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Review #15 |
-| `12-10` `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | #14 前端 lint 脚本缺少 ESLi… |
 | `12-03` `PUSH` | [fightjs-portfolio](https://github.com/FightJs/fightjs-portfolio) | Link the GraphRAG showc… |
 | `12-03` `PUSH` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Retire the Pages demo a… |
-| `12-01` `NEW` | [structured-output-lab](https://github.com/FightJs/structured-output-lab) | 创建分支 main |
 | `11-29` `PUSH` | [fightjs-portfolio](https://github.com/FightJs/fightjs-portfolio) | feat(site): upgrade gra… |
 | `11-28` `PUSH` | [eslint-biome-regression](https://github.com/FightJs/eslint-biome-regression) | docs(promotion): add re… |
 | `11-28` `PUSH` | [eslint-biome-regression](https://github.com/FightJs/eslint-biome-regression) | feat(ui): redesign work… |
 | `11-26` `PUSH` | [sse-witness](https://github.com/FightJs/sse-witness) | Record verified Pages a… |
 
-<sub>Last synced via GitHub Actions: 2026-12-12 16:54 CST</sub>
+<sub>Last synced via GitHub Actions: 2026-12-13 18:55 CST</sub>
 <!-- RECENT-ACTIVITY:END -->
 
 ---
