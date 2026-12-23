@@ -133,12 +133,12 @@
 <!-- RECENT-ACTIVITY:START -->
 | 节点 | 仓库 | 动态 |
 |:---|:---|:---|
+| `12-23` `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Review 6 PR (#172–#177) |
+| `12-23` `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | 提交 6 条 Issue (#166–#171) |
 | `12-23` `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Review 6 PR (#160–#165) |
 | `12-23` `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | 提交 6 条 Issue (#154–#159) |
-| `12-22` `REVIEW` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | Review 6 PR (#148–#153) |
-| `12-22` `ISSUE` | [GraphRAG-Agent](https://github.com/FightJs/GraphRAG-Agent) | 提交 6 条 Issue (#142–#147) |
 
-<sub>Last synced via GitHub Actions: 2026-12-23 12:08 CST</sub>
+<sub>Last synced via GitHub Actions: 2026-12-24 02:21 CST</sub>
 <!-- RECENT-ACTIVITY:END -->
 
 ---
